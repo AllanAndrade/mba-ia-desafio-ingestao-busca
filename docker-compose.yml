@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: pgvector/pgvector:pg17
+    image: dhi.io/pgvector:0.8-pg17-debian-dev
     container_name: postgres_rag
     environment:
       POSTGRES_USER: postgres
@@ -29,5 +29,27 @@ services:
       -c "CREATE EXTENSION IF NOT EXISTS vector;"
     restart: "no"
 
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8    
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+    depends_on:
+      - ollama
+
 volumes:
+  ollama:
   postgres_data:

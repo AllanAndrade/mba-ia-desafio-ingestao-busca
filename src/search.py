@@ -1,29 +1,43 @@
-PROMPT_TEMPLATE = """
-CONTEXTO:
-{contexto}
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 
-REGRAS:
-- Responda somente com base no CONTEXTO.
-- Se a informação não estiver explicitamente no CONTEXTO, responda:
-  "Não tenho informações necessárias para responder sua pergunta."
-- Nunca invente ou use conhecimento externo.
-- Nunca produza opiniões ou interpretações além do que está escrito.
+from pypdf import PdfReader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_core.documents import Document
+from langchain_postgres import PGVector
+from langchain_core.prompts import PromptTemplate
 
-EXEMPLOS DE PERGUNTAS FORA DO CONTEXTO:
-Pergunta: "Qual é a capital da França?"
-Resposta: "Não tenho informações necessárias para responder sua pergunta."
+# from langchain_openai import OpenAIEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-Pergunta: "Quantos clientes temos em 2024?"
-Resposta: "Não tenho informações necessárias para responder sua pergunta."
-
-Pergunta: "Você acha isso bom ou ruim?"
-Resposta: "Não tenho informações necessárias para responder sua pergunta."
-
-PERGUNTA DO USUÁRIO:
-{pergunta}
-
-RESPONDA A "PERGUNTA DO USUÁRIO"
-"""
+load_dotenv()
 
 def search_prompt(question=None):
-    pass
+  for k in ("GOOGLE_API_KEY", "PGVECTOR_URL","PGVECTOR_COLLECTION", "EMBEDDING_MODEL"):
+      if not os.getenv(k):
+          raise RuntimeError(f"Environment variable {k} is not set")
+
+
+  # Define o modelo a ser usado para gerar embeddings. 
+  embeddings = GoogleGenerativeAIEmbeddings(
+    model=os.getenv("EMBEDDING_MODEL"),
+    output_dimensionality=128,  # Opcional: 128 a 3072 (ex.: 768, 1536 ou 3072)
+  )
+
+  # Gerar embeddings para os documentos enriquecidos
+  store = PGVector(
+      embeddings=embeddings,
+      collection_name=os.getenv("PGVECTOR_COLLECTION"),
+      connection=os.getenv("PGVECTOR_URL"),
+      use_jsonb=True, # JSON BINÁRIO
+  )
+
+  # Executa a busca de similaridade no banco de dados usando o texto gerado pelo prompt
+  results = store.similarity_search_with_score(question, k=10) # K =  quantidade de resultados a serem retornados
+
+  # Exibe os resultados
+  resultado = ''
+  for i, (doc, score) in enumerate(results, start=1):
+      resultado += doc.page_content.strip() + "\n"
+  return resultado

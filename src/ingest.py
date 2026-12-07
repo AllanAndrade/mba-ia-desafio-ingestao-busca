@@ -7,35 +7,25 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from langchain_postgres import PGVector
 
-# from langchain_openai import OpenAIEmbeddings
-from langchain_ollama import OllamaEmbeddings
-
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
 load_dotenv()
 
-PDF_PATH = os.getenv("PDF_PATH")
-
 def ingest_pdf():
-    for k in ("OPENAI_API_KEY", "PGVECTOR_URL","PGVECTOR_COLLECTION"):
+    for k in ("GOOGLE_API_KEY", "PGVECTOR_URL","PGVECTOR_COLLECTION", "PDF_PATH", "EMBEDDING_MODEL"):
         if not os.getenv(k):
             raise RuntimeError(f"Environment variable {k} is not set")
 
-
-    ############################################################################
-    ### READ PDF
-    ############################################################################
-
-    reader = PdfReader(PDF_PATH)
-
+    # read PDF
+    reader = PdfReader(os.getenv("PDF_PATH"))
     documents = []
-
     for page_number, page in enumerate(reader.pages, start=1):
         content = page.extract_text() or ""
 
         document = Document(
             page_content=content,
             metadata={
-                "source": str(pdf_path),
+                "source": str(PDF_PATH),
                 "page": page_number,
                 "total_pages": len(reader.pages)
             }
@@ -47,7 +37,6 @@ def ingest_pdf():
         chunk_size=1000,
         chunk_overlap=150
     )
-
     splits = text_splitter.split_documents(documents)
 
 
@@ -64,7 +53,11 @@ def ingest_pdf():
     ids = [f"doc-{i}" for i in range(len(enriched))]
 
     # Defines the embedding model
-    embeddings = OllamaEmbeddings(model="nomic-embed-text", base_url="http://localhost:11434")
+    embeddings = GoogleGenerativeAIEmbeddings(
+        model=os.getenv("EMBEDDING_MODEL"), # Embedding model
+        output_dimensionality=128,  # Opcional: 128 a 3072 (ex.: 768, 1536 ou 3072)
+    )
+
 
     # Generates embeddings for enriched documents
     store = PGVector(

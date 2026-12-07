@@ -14,13 +14,9 @@ Desafio referente ao módulo Introdução ao LangChain.
 
 ## Instalação
 
-- Subir os serviços no Docker e baixar os modelos: `qwen3:8b` e `nomic-embed-text`: 
+- Subir os serviços no Docker: 
 ```bash
-cd docker
 docker compose up -d
-docker exec -it ollama ollama pull qwen3:8b
-docker exec -it ollama ollama pull nomic-embed-text
-cd ..
 ```
 
 - Criar e ativar o ambiente virtual com o python 3 e instalar as dependências do projeto: 
