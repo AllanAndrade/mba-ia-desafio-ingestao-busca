@@ -25,7 +25,7 @@ def ingest_pdf():
         document = Document(
             page_content=content,
             metadata={
-                "source": str(PDF_PATH),
+                "source": str(os.getenv("PDF_PATH")),
                 "page": page_number,
                 "total_pages": len(reader.pages)
             }

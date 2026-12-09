@@ -15,7 +15,7 @@ def main():
     print("Assistente iniciado. Digite 'sair' para encerrar.\n")
 
     while True:
-        pergunta = input("Você: ").strip()
+        pergunta = input("PERGUNTA: ").strip()
 
         if pergunta.lower() in ("sair", "exit", "quit"):
             print("Encerrando...")
@@ -38,7 +38,7 @@ def main():
         # Invoke model
         response = model.invoke(prompt_final)
 
-        print(f"\nAssistente: {response.text}" + "\n")
+        print(f"RESPOSTA: {response.text}" + "\n")
         
     
         if not response:
