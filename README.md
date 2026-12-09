@@ -16,7 +16,7 @@ Desafio referente ao módulo Introdução ao LangChain.
 1. Clonar este repositório e acessar a pasta do mesmo:
 
 ```bash
-git@github.com:AllanAndrade/mba-ia-desafio-ingestao-busca.git
+git clone git@github.com:AllanAndrade/mba-ia-desafio-ingestao-busca.git
 cd mba-ia-desafio-ingestao-busca
 ```
 
